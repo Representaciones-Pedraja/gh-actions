@@ -52,6 +52,7 @@ runs:
       run: |
         # Doker-Secrets
         export BW_SESSION=$(./bw unlock --passwordenv BW_PASSWORD --raw)
+        ./bw sync
 
         IFS=',' read -ra ADDR <<< "${{env.VAULT-FOLDERS}}"
         for i in "${ADDR[@]}"; do
