@@ -1,10 +1,6 @@
 name: 'Get secrets'
 description: 'Get secrets from bw'
 inputs:
-  bw-cli-path:
-    description: 'Bw cli path'
-    required: true
-    default:  https://github.com/bitwarden/cli/releases/download/v1.22.1/bw-linux-1.22.1.zip
   bw-client-id:
     description: 'Bw client id'
     required: true
@@ -28,12 +24,8 @@ runs:
     - name: Install bw cli
       shell: bash
       run: |
-        wget -O bw-cli.zip ${{ inputs.bw-cli-path }}
-        unzip bw-cli.zip
-        rm -rf bw-cli.zip
-        chmod +x bw
-
-        ./bw --version
+        npm install -g @bitwarden/cli
+        bw --version
 
     - name: bw login
       shell: bash
@@ -41,8 +33,8 @@ runs:
         BW_CLIENTID: ${{ inputs.bw-client-id }}
         BW_CLIENTSECRET: ${{ inputs.bw-client-secret }}
       run: |
-        ./bw config server ${{inputs.vault-url}}
-        ./bw login --apikey
+        bw config server ${{inputs.vault-url}}
+        bw login --apikey
 
     - name: Get secrets
       shell: bash
@@ -51,16 +43,16 @@ runs:
         VAULT-FOLDERS: ${{ inputs.vault-folders }}
       run: |
         # Doker-Secrets
-        export BW_SESSION=$(./bw unlock --passwordenv BW_PASSWORD --raw)
-        ./bw sync
+        export BW_SESSION=$(bw unlock --passwordenv BW_PASSWORD --raw)
+        bw sync
 
         IFS=',' read -ra ADDR <<< "${{env.VAULT-FOLDERS}}"
         for i in "${ADDR[@]}"; do
           echo "# process folder: $i"
-          ./bw list items --folderid $i | jq -r  > $i.json
+          bw list items --folderid $i | jq -r  > $i.json
         done
 
-        ./bw logout
+        bw logout
         ls -la
 
     - name: Generate secrets
