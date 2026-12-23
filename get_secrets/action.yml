@@ -24,7 +24,7 @@ runs:
     - name: Install bw cli
       shell: bash
       run: |
-        npm install -g @bitwarden/cli
+        npm install -g @bitwarden/cli@2026.7.0
         bw --version
 
     - name: bw login
