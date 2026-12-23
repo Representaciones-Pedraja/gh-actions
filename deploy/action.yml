@@ -17,6 +17,30 @@ inputs:
 runs:
   using: "composite"
   steps:
+      # Antes de parar nada: si falta un secreto o el compose no es valido, se corta aqui
+      - name: Check compose and secrets
+        shell: bash
+        run: |
+          file=""
+          for c in docker-compose.yaml docker-compose.yml compose.yaml compose.yml; do
+            [ -z "$file" ] && [ -f "$c" ] && file="$c"
+          done
+          [ -n "$file" ] || { echo "::error::No hay docker-compose en el repositorio"; exit 1; }
+          docker compose -f "$file" config -q
+          docker compose -f "$file" config --format json > "$RUNNER_TEMP/compose.json"
+          python3 - "$RUNNER_TEMP/compose.json" <<'PY'
+          import json, os, sys
+          secrets = json.load(open(sys.argv[1])).get("secrets") or {}
+          files = [s["file"] for s in secrets.values() if s.get("file")]
+          bad = [f for f in files if not (os.path.isfile(f) and os.path.getsize(f))]
+          for f in bad:
+              print(f"::error::Falta el secreto {os.path.basename(f).removesuffix('.txt')} en Vaultwarden")
+          print(f"Secretos: {len(files)}, faltan: {len(bad)}")
+          sys.exit(1 if bad else 0)
+          PY
+          rm -f "$RUNNER_TEMP/compose.json"
+          echo "Compose y secretos correctos"
+
       - name: Run cleanup command via SSH
         id: ssh-cleanup
         uses: appleboy/ssh-action@v1.2.0
