@@ -1,0 +1,18 @@
+# Avisos de actualizaciones. Llegan juntas en una sola propuesta y nada se fusiona solo.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/deploy"
+      - "/get_secrets"
+      - "/pr_verify"
+      - "/restart"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    cooldown:
+      default-days: 7
+    groups:
+      acciones:
+        patterns: ["*"]
